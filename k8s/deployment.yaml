@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: luisvalle-15-deployment
+  namespace: luisvalle-15-namespace
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: student-api
+  template:
+    metadata:
+      labels:
+        app: student-api
+    spec:
+      containers:
+      - name: student-api
+        image: luisvalle/ht-15-luis-valle:latest
+        ports:
+        - containerPort: 8090
+        env:
+        - name: PORT
+          valueFrom:
+            secretKeyRef:
+              name: luisvalle-15-secret
+              key: PORT
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /v1/api/student
+            port: 8090
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /v1/api/student
+            port: 8090
+          initialDelaySeconds: 5
+          periodSeconds: 5
